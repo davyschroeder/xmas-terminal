@@ -196,8 +196,11 @@ class Scene:
             x, y = int(f[0]), int(f[1])
             floor = self.h - 1 - self.ground[x] if 0 <= x < self.w else self.h
             if y >= floor:
-                if 0 <= x < self.w and self.ground[x] < 2 and self.rand.random() < 0.06:
-                    self.ground[x] += 1
+                if 0 <= x < self.w and self.rand.random() < 0.06:
+                    # Snow slides into the lowest spot next to where it lands, so drifts grow wide, not tall
+                    spot = min((c for c in (x - 1, x, x + 1) if 0 <= c < self.w), key=lambda c: self.ground[c])
+                    if self.ground[spot] < 2:
+                        self.ground[spot] += 1
                 continue
             if (x, y) in self.needles and self.rand.random() < 0.5:
                 continue   # landed on a branch
@@ -205,7 +208,7 @@ class Scene:
                 keep.append(f)
         self.flakes = keep
         # Some snow melts again, so the ground never fills up completely
-        if self.tick % FPS == 0:
+        if self.tick % (FPS // 3) == 0:
             x = self.rand.randrange(self.w)
             self.ground[x] = max(0, self.ground[x] - 1)
         # Santa
